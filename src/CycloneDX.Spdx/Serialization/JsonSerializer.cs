@@ -27,6 +27,11 @@ namespace CycloneDX.Spdx.Serialization
 {
     public static class JsonSerializer
     {
+        private sealed class PackagePurposeNamingPolicy : JsonNamingPolicy
+        {
+            public override string ConvertName(string name) => name.Replace('_', '-');
+        }
+
         // this is so we can "cache" the serialization options
         // instantiating a new instance each time tanks serialization performance
         private static JsonSerializerOptions _options_v2_3;
@@ -42,6 +47,7 @@ namespace CycloneDX.Spdx.Serialization
             };
             options.Converters.Add(new HyphenToUnderscoreEnumConverter<ExternalRefCategory>());
             options.Converters.Add(new HyphenToUnderscoreEnumConverter<ChecksumAlgorithm>());
+            options.Converters.Add(new JsonStringEnumConverter<PrimaryPackagePurposeType>(new PackagePurposeNamingPolicy()));
             options.Converters.Add(new JsonStringEnumConverter());
             return options;
         }

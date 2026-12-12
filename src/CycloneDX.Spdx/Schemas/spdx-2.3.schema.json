@@ -399,8 +399,9 @@
           },
           "primaryPackagePurpose": {
             "description": "Provides information about the primary purpose of the identified package.",
+            "$comment": "SPDX 2.3.1 corrected OPERATING_SYSTEM to OPERATING-SYSTEM. Accept both spellings when reading SPDX 2.3 documents.",
             "type": "string",
-            "enum": [ "APPLICATION", "FRAMEWORK", "LIBRARY", "CONTAINER", "OPERATING_SYSTEM", "DEVICE", "FIRMWARE", "SOURCE", "ARCHIVE", "FILE", "INSTALL", "OTHER" ]
+            "enum": [ "APPLICATION", "FRAMEWORK", "LIBRARY", "CONTAINER", "OPERATING-SYSTEM", "OPERATING_SYSTEM", "DEVICE", "FIRMWARE", "SOURCE", "ARCHIVE", "FILE", "INSTALL", "OTHER" ]
           },
           "hasFiles": {
             "description": "Indicates that a particular file belongs to a package.",

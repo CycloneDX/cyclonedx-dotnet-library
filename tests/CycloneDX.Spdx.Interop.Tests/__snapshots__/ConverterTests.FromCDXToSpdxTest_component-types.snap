@@ -41,7 +41,7 @@
       "SPDXID": "SPDXRef-Package-5",
       "downloadLocation": "NOASSERTION",
       "name": "operating-system-a",
-      "primaryPackagePurpose": "OPERATING_SYSTEM",
+      "primaryPackagePurpose": "OPERATING-SYSTEM",
       "versionInfo": "1.0"
     },
     {

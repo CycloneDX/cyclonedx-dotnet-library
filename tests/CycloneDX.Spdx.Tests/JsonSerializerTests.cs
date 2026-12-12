@@ -17,16 +17,35 @@
 
 using System;
 using System.IO;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Xunit;
 using Snapshooter;
 using Snapshooter.Xunit;
 using CycloneDX.Spdx.Serialization;
+using CycloneDX.Spdx.Validation;
 
 namespace CycloneDX.Spdx.Tests
 {
     public class JsonSerializerTests
     {
+        [Theory]
+        [InlineData("OPERATING-SYSTEM")]
+        [InlineData("OPERATING_SYSTEM")]
+        public void OperatingSystemPurposeRoundTripsWithCanonicalSpelling(string spelling)
+        {
+            var source = JsonNode.Parse(File.ReadAllText(Path.Join("Resources", "v2.3", "operating-system-package.json")));
+            source["packages"][0]["primaryPackagePurpose"] = spelling;
+            var input = source.ToJsonString();
+
+            Assert.True(JsonValidator.Validate(input).Valid);
+            var output = JsonSerializer.Serialize(JsonSerializer.Deserialize(input));
+            var purpose = JsonNode.Parse(output)["packages"][0]["primaryPackagePurpose"];
+            Assert.Equal("OPERATING-SYSTEM", purpose.GetValue<string>());
+            var validation = JsonValidator.Validate(output);
+            Assert.True(validation.Valid, string.Join(Environment.NewLine, validation.Messages));
+        }
+
         [Theory]
         [InlineData("document")]
         [InlineData("document-with-hyphens-in-external-reference-category")]
