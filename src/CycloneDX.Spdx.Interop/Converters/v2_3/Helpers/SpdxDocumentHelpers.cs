@@ -39,6 +39,8 @@ namespace CycloneDX.Spdx.Interop.Helpers
         {
             if (bom.Components == null || bom.Components.Count == 0) { return; }
             doc.Packages = doc.Packages ?? new List<Package>();
+            var originals = LicenseReferences.Collect(doc, bom.Components);
+            var nextLicenseNumber = originals.Count + 1;
             foreach (var component in bom.Components.Where(c => IsSpdxPackageSupportedComponentType(c)))
             {
                 var package = new Package
@@ -128,14 +130,27 @@ namespace CycloneDX.Spdx.Interop.Helpers
                             }
                             else
                             {
-                                if (doc.HasExtractedLicensingInfos == null) { doc.HasExtractedLicensingInfos = new List<ExtractedLicensingInfo>(); } 
+                                var originalId = license.License.Properties?.GetSpdxElement(PropertyTaxonomy.LICENSE_INFO_FROM_FILE);
+                                var text = LicenseReferences.Text(license.License.Text, originalId ?? license.License.Name);
+                                if (originalId != null && originals.TryGetValue(originalId, out var original)
+                                    && text != null && original.ExtractedText == text
+                                    && LicenseReferences.SameName(original.Name ?? originalId, license.License.Name))
+                                {
+                                    LicenseReferences.AddUrl(original, license.License.Url);
+                                    package.LicenseInfoFromFiles.Add(originalId);
+                                    continue;
+                                }
+
+                                // Imported IDs can be sparse. New or edited evidence needs a distinct ID.
+                                while (originals.ContainsKey($"LicenseRef-{nextLicenseNumber}")) { nextLicenseNumber++; }
+                                if (doc.HasExtractedLicensingInfos == null) { doc.HasExtractedLicensingInfos = new List<ExtractedLicensingInfo>(); }
                                 var extLicInfo = new ExtractedLicensingInfo
                                 {
-                                    LicenseId = $"LicenseRef-{doc.HasExtractedLicensingInfos.Count + 1}",
+                                    LicenseId = $"LicenseRef-{nextLicenseNumber++}",
                                     Name = license.License.Name,
-                                    SeeAlsos = license.License.Url == null ? null : new List<string> { license.License.Url },
-                                    ExtractedText = license.License.Text?.Content?.Base64Decode(),
+                                    ExtractedText = text,
                                 };
+                                LicenseReferences.AddUrl(extLicInfo, license.License.Url);
                                 doc.HasExtractedLicensingInfos.Add(extLicInfo);
                                 package.LicenseInfoFromFiles.Add(extLicInfo.LicenseId);
                             }

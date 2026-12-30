@@ -80,9 +80,9 @@ namespace CycloneDX.Spdx.Interop
             doc.Annotations = bom.Metadata?.Properties?.GetSpdxElements<Models.v2_3.Annotation>(PropertyTaxonomy.ANNOTATION);
             doc.DocumentDescribes = bom.Metadata?.Properties?.GetSpdxElements(PropertyTaxonomy.DOCUMENT_DESCRIBES);
 
+            doc.HasExtractedLicensingInfos = bom.Metadata?.Properties?.GetSpdxElements<ExtractedLicensingInfo>(PropertyTaxonomy.DOCUMENT_EXTRACTED_LICENSING_INFO);
             doc.AddCycloneDXComponents(bom);
             doc.Files = bom.GetSpdxFiles();
-            //TODO HasExtractedLicensingInfos
             //TODO relationships, assemblies, dependency graph, etc
 
             return doc;
@@ -118,6 +118,7 @@ namespace CycloneDX.Spdx.Interop
             bom.Metadata.Properties.AddSpdxElements(PropertyTaxonomy.ANNOTATION, doc.Annotations);
             bom.Metadata.Properties.AddSpdxElements(PropertyTaxonomy.DOCUMENT_DESCRIBES, doc.DocumentDescribes);
 
+            bom.Metadata.Properties.AddSpdxElements(PropertyTaxonomy.DOCUMENT_EXTRACTED_LICENSING_INFO, doc.HasExtractedLicensingInfos);
             bom.AddSpdxPackages(doc);
             bom.AddSpdxFiles(doc.Files);
 

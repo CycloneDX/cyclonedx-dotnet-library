@@ -38,7 +38,7 @@ minimising data loss during conversion, pull requests are welcome :)
 | Relationship Information | Implementation pending, related to CycloneDX component assemblies, dependency graph, and composition. |
 | License information in files | Needs review, the way SPDX and CycloneDX handle license information evidence is slightly different. |
 | Snippet Information | Snippets are not currently supported by CycloneDX |
-| Non-SPDX licenses | Implementation pending |
+| Custom license definitions | Package expressions carry local `LicenseRef-` text in CycloneDX 1.7 `expressionDetails`. Document properties preserve the full definitions, including unused entries. |
 | Package URL for Component Identity | SPDX supports multiple PURLs for a package. But doesn't support specifying if any are a component identifier. The first one is used as component purl.|
 | CPE for Component Identity | SPDX supports multiple CPEs for a package. But doesn't support specifying if any are a component identifier. The first one is used as component CPE.|
 
@@ -53,7 +53,19 @@ minimising data loss during conversion, pull requests are welcome :)
 | Composition | Implementation pending - related to SPDX Relationship Information |
 | Dependency Graph | Implementation pending - related to SPDX Relationship Information |
 | External References | External references are handled differently between the two formats. |
-| Non-SPDX licenses | Implementation pending |
+| Custom license definitions | The converter reads local references in a package license expression from `expressionDetails` and restores definitions saved in SPDX properties. A URL alone cannot supply the required text. |
+
+Keep `spdx:document:extracted-licensing-info` properties when round-tripping SPDX data.
+The converter uses `spdx:license-info-from-file` on evidence licenses to keep their original
+IDs in CycloneDX 1.5 and later. Conflicting texts for the same local ID cause a conversion
+error because SPDX 2.3 needs a single definition for that ID.
+
+The existing package mapping handles a single license choice per component. Multiple
+choices are outside this mapping. Base64 text uses a single supported `charset`
+parameter, or UTF-8 when unspecified.
+An unsupported charset raises an error with the license identifier. Relative links are
+omitted. If no text is available, the reference remains unresolved and SPDX validation can fail.
+The converter never retrieves license text from a URL.
 
 ## License
 

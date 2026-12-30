@@ -58,6 +58,7 @@ namespace CycloneDX.Spdx
         public const string COMMENT = "spdx:comment";
         public const string DOCUMENT_NAMESPACE = "spdx:document:document-namespace";
         public const string DOCUMENT_EXTERNAL_DOCUMENT_REF = "spdx:document:external-document-ref";
+        public const string DOCUMENT_EXTRACTED_LICENSING_INFO = "spdx:document:extracted-licensing-info";
         public const string DOCUMENT_DESCRIBES = "spdx:document:describes";
         public const string CREATION_INFO_COMMENT = "spdx:creation-info:comment";
         public const string CREATION_INFO_LICENSE_LIST_VERSION = "spdx:creation-info:license-list-version";
