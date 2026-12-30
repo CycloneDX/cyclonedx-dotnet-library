@@ -30,6 +30,7 @@ namespace CycloneDX.Spdx.Interop.Helpers
         {
             if (doc.Packages == null || doc.Packages.Count == 0) { return; }
             if (bom.Components == null) { bom.Components = new List<Component>(); }
+            var definitions = doc.HasExtractedLicensingInfos?.ToDictionary(info => info.LicenseId);
             foreach (var package in doc.Packages)
             {
                 var component = new Component
@@ -92,16 +93,18 @@ namespace CycloneDX.Spdx.Interop.Helpers
                     if (component.Evidence.Licenses == null) { component.Evidence.Licenses = new List<LicenseChoice>(); }
                     foreach (var licenseInfo in package.LicenseInfoFromFiles)
                     {
-                        if (licenseInfo.StartsWith("LicenseRef-")
-                            && doc.HasExtractedLicensingInfos != null
-                            && doc.HasExtractedLicensingInfos.Exists(l => l.LicenseId == licenseInfo))
+                        if (licenseInfo.StartsWith("LicenseRef-", StringComparison.Ordinal)
+                            && definitions != null && definitions.TryGetValue(licenseInfo, out var license))
                         {
-                            var license = doc.HasExtractedLicensingInfos.First(l => l.LicenseId == licenseInfo);
                             component.Evidence.Licenses.Add(new LicenseChoice
                             {
                                 License = new License
                                 {
                                     Name = license.Name ?? licenseInfo,
+                                    Properties = new List<Property>
+                                    {
+                                        new Property { Name = PropertyTaxonomy.LICENSE_INFO_FROM_FILE, Value = licenseInfo },
+                                    },
                                     Text = new AttachedText
                                     {
                                         ContentType = "text/plain",
@@ -149,7 +152,7 @@ namespace CycloneDX.Spdx.Interop.Helpers
                 }
                 else if (package.LicenseDeclared != null)
                 {
-                    component.Licenses = new List<LicenseChoice> { new LicenseChoice { Expression = package.LicenseDeclared } };
+                    component.Licenses = new List<LicenseChoice> { LicenseReferences.ToLicenseChoice(package.LicenseDeclared, definitions) };
                 }
 
                 if (package.Originator != null)
