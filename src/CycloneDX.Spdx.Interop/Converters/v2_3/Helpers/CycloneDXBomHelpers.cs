@@ -139,7 +139,20 @@ namespace CycloneDX.Spdx.Interop.Helpers
                     }
                 }
 
-                if (package.LicenseDeclared == "NOASSERTION")
+                var concluded = package.LicenseConcluded;
+                if ((package.LicenseDeclared == null || package.LicenseDeclared == "NOASSERTION")
+                    && !String.IsNullOrWhiteSpace(concluded) && concluded != "NONE" && concluded != "NOASSERTION")
+                {
+                    // CycloneDX versions 1.3 to 1.5 drop acknowledgement. Record the projected
+                    // expression so an edited value is not mistaken for the original.
+                    component.Properties.AddSpdxElement(PropertyTaxonomy.LICENSE_DECLARED, package.LicenseDeclared);
+                    component.Properties.AddSpdxElement(PropertyTaxonomy.CONCLUDED_EXPRESSION, concluded);
+                    component.Licenses = new List<LicenseChoice>
+                    {
+                        new LicenseChoice { Expression = concluded, Acknowledgement = LicenseAcknowledgementEnumeration.Concluded }
+                    };
+                }
+                else if (package.LicenseDeclared == "NOASSERTION")
                 {
                     component.Properties.AddSpdxElement(PropertyTaxonomy.LICENSE_DECLARED, package.LicenseDeclared);
                 }

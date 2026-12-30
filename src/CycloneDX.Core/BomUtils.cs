@@ -121,6 +121,7 @@ namespace CycloneDX
                 }
                 EnumerateAllComponents(bomCopy, (component) =>
                 {
+                    DowngradeSpdxLicense(component, bomCopy.SpecVersion);
                     component.Properties = null;
                     component.Evidence = null;
                     if (component.ExternalReferences != null)
@@ -279,6 +280,7 @@ namespace CycloneDX
 
                 EnumerateAllComponents(bomCopy, (component) =>
                 {
+                    DowngradeSpdxLicense(component, bomCopy.SpecVersion);
                     component.CryptoProperties = null;
                     if (component.Type == Component.Classification.Cryptographic_Asset)
                     {
@@ -561,6 +563,41 @@ namespace CycloneDX
                     callback(licenseChoice.License);
                 }
             });
+        }
+
+        private static void DowngradeSpdxLicense(Component component, SpecificationVersion version)
+        {
+            // Like GetSpdxElement, use the first property when a name is repeated.
+            const string markerName = "spdx:license-concluded:expression";
+            var marker = component.Properties?.Find(p => p.Name == markerName);
+            if (marker == null || component.Licenses == null) { return; }
+            // Only a lone conclusion can be an edit of the projected expression.
+            // In a list, leave other licenses alone even if they are concluded too.
+            var single = component.Licenses.Count == 1;
+
+            if (version < SpecificationVersion.v1_3)
+            {
+                // Remove projections before reducing multiple expressions to one.
+                // These versions cannot carry either acknowledgement or properties.
+                component.Licenses.RemoveAll(c => c.Expression != null &&
+                    ((single && c.Acknowledgement == LicenseAcknowledgementEnumeration.Concluded) ||
+                     (c.Acknowledgement != LicenseAcknowledgementEnumeration.Declared && c.Expression == marker.Value)));
+                if (component.Licenses.Count == 0) { component.Licenses = null; }
+                return;
+            }
+
+            // Reconcile edits with the expression that will survive the downgrade
+            // before dropping its explicit acknowledgement.
+            DowngradeMixedLicenseChoiceList(component.Licenses);
+            var choice = component.Licenses.Count == 1 ? component.Licenses[0] : null;
+            if (single && choice?.Expression != null && choice.Acknowledgement == LicenseAcknowledgementEnumeration.Concluded)
+            {
+                marker.Value = choice.Expression;
+            }
+            else if (choice?.Expression != marker.Value || choice?.Acknowledgement == LicenseAcknowledgementEnumeration.Declared)
+            {
+                component.Properties.RemoveAll(p => p.Name == markerName);
+            }
         }
 
         private static void DowngradeMixedLicenseChoiceList(List<LicenseChoice> licenses)

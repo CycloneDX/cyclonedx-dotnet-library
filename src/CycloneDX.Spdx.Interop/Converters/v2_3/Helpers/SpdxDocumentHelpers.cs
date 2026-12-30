@@ -143,19 +143,28 @@ namespace CycloneDX.Spdx.Interop.Helpers
                     }
                 }
 
-                // LicenseDeclared
+                // Package licenses
                 var licenseDeclared = component.Properties?.GetSpdxElement(PropertyTaxonomy.LICENSE_DECLARED);
                 if (!String.IsNullOrEmpty(licenseDeclared) && licenseDeclared != "NOASSERTION")
                 {
                     package.LicenseDeclared = licenseDeclared;
                 }
-                if  (component.Licenses != null && component.Licenses.Count == 1)
+                var choice = component.Licenses?.Count == 1 ? component.Licenses[0] : null;
+                var licenseValue = choice?.Expression ?? choice?.License?.Id;
+                if (!String.IsNullOrEmpty(licenseValue))
                 {
-
-                        package.LicenseDeclared = component.Licenses.First().Expression ?? component.Licenses.First().License.Id;
+                    var acknowledgement = choice.Acknowledgement ?? choice.License?.Acknowledgement;
+                    if (acknowledgement == LicenseAcknowledgementEnumeration.Concluded
+                        || (acknowledgement == null && choice.Expression != null
+                            && choice.Expression == component.Properties?.GetSpdxElement(PropertyTaxonomy.CONCLUDED_EXPRESSION)))
+                    {
+                        package.LicenseConcluded = licenseValue;
+                    }
+                    else
+                    {
+                        package.LicenseDeclared = licenseValue;
+                    }
                 }
-  
-             
 
                 // Package Originator
                 var packageOriginator = component.Properties?.GetSpdxElement(PropertyTaxonomy.PACKAGE_ORIGINATOR);
