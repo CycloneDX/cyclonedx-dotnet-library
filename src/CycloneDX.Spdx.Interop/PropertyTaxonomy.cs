@@ -29,6 +29,7 @@ namespace CycloneDX.Spdx
         public const string LICENSE_COMMENTS = "spdx:license-comments";
         public const string LICENSE_CONCLUDED = "spdx:license-concluded";
         public const string LICENSE_DECLARED = "spdx:license-declared";
+        internal const string CONCLUDED_EXPRESSION = "spdx:license-concluded:expression";
         public const string LICENSE_INFO_FROM_FILE = "spdx:license-info-from-file";
         public const string PACKAGE_ORIGINATOR = "spdx:package:originator";
         public const string PACKAGE_ORIGINATOR_ORGANIZATION = "spdx:package:originator:organization";
