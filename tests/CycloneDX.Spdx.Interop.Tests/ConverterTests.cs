@@ -59,6 +59,49 @@ namespace CycloneDX.Spdx.Interop.Tests
             Snapshot.Match(resultString, SnapshotNameExtension.Create($"{version}document"));
         }
 
+        [Fact]
+        public void PreserveDocumentSubjectsWhenOnlyRelationshipsIdentifyThem()
+        {
+            var path = Path.Join("Resources", "Spdx", "v2.3", "document.json");
+            var source = JsonSerializer.Deserialize(File.ReadAllText(path));
+            source.DocumentDescribes = null;
+
+            var wire = CycloneDX.Json.Serializer.Serialize(source.ToCycloneDX());
+            var result = CycloneDX.Json.Serializer.Deserialize(wire).ToSpdx();
+
+            Assert.Equal(new[] { "SPDXRef-Package", "SPDXRef-File" }, result.DocumentDescribes);
+            Assert.Null(source.DocumentDescribes);
+        }
+
+        [Fact]
+        public void KeepExplicitDocumentSubjectsWhenMergingBothDirections()
+        {
+            var source = JsonSerializer.Deserialize("""
+                {
+                  "spdxVersion": "SPDX-2.3", "SPDXID": "SPDXRef-DOCUMENT",
+                  "documentDescribes": ["SPDXRef-B", "SPDXRef-B"],
+                  "packages": [
+                    { "SPDXID": "SPDXRef-A", "name": "first" },
+                    { "SPDXID": "SPDXRef-B", "name": "second" },
+                    { "SPDXID": "SPDXRef-C", "name": "other" }
+                  ],
+                  "relationships": [
+                    { "spdxElementId": "SPDXRef-A", "relationshipType": "DESCRIBED_BY", "relatedSpdxElement": "SPDXRef-DOCUMENT" },
+                    { "spdxElementId": "SPDXRef-DOCUMENT", "relationshipType": "DESCRIBES", "relatedSpdxElement": "SPDXRef-B" },
+                    { "spdxElementId": "SPDXRef-A", "relationshipType": "DEPENDS_ON", "relatedSpdxElement": "SPDXRef-C" },
+                    { "spdxElementId": "SPDXRef-C", "relationshipType": "DESCRIBED_BY", "relatedSpdxElement": "DocumentRef-Other:SPDXRef-DOCUMENT" },
+                    { "spdxElementId": "SPDXRef-DOCUMENT", "relationshipType": "DESCRIBES", "relatedSpdxElement": "NOASSERTION" }
+                  ]
+                }
+                """);
+
+            var result = source.ToCycloneDX().ToSpdx();
+
+            // Only new subjects are deduplicated. Preserve the source list as supplied.
+            Assert.Equal(new[] { "SPDXRef-B", "SPDXRef-B", "SPDXRef-A" }, result.DocumentDescribes);
+            Assert.Equal(new[] { "SPDXRef-B", "SPDXRef-B" }, source.DocumentDescribes);
+        }
+
         [Theory]
         [InlineData("assembly")]
         [InlineData("bom")]

@@ -35,7 +35,7 @@ minimising data loss during conversion, pull requests are welcome :)
 
 | Feature | Notes |
 | --- | --- |
-| Relationship Information | Implementation pending, related to CycloneDX component assemblies, dependency graph, and composition. |
+| Relationship Information | Document subjects from `DESCRIBES` and `DESCRIBED_BY` round-trip as `documentDescribes` for local packages and files. Other relationships are not converted. |
 | License information in files | Needs review, the way SPDX and CycloneDX handle license information evidence is slightly different. |
 | Snippet Information | Snippets are not currently supported by CycloneDX |
 | Non-SPDX licenses | Implementation pending |
